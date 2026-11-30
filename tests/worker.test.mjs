@@ -20,3 +20,10 @@ test('rejects invalid branch and duplicate submissions',async()=>{
  assert.equal((await call('/api/submit',{...data,branch:'GH1'},env)).status,409);
 });
 test('serves home and stylesheet',async()=>{assert.equal((await call('/')).status,200);assert.match((await call('/style.css')).headers.get('Content-Type'),/text\/css/);});
+
+test('serves the original campaign image without changing its bytes',async()=>{
+ const response=await call('/vascepa-hero.png');
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('Content-Type'),'image/png');
+ assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(new URL('../public/vascepa-hero.png',import.meta.url)));
+});

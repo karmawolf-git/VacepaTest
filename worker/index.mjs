@@ -21,6 +21,6 @@ export default {async fetch(request,env) {
   catch(e) {if(String(e).includes('UNIQUE')) return json({error:'이 지점과 이름으로 이미 참여한 회차입니다.'},409); throw e;}
   return json({score,total:3,review:quiz.questions.map((q,i)=>({answer:q.answer,explanation:q.explanation,correct:answers[i]===q.answer}))});
  }
- if(request.method==='GET' && assets[path]) {const asset=assets[path];return new Response(asset.body,{headers:{'Content-Type':asset.type,'X-Content-Type-Options':'nosniff'}});}
+ if(request.method==='GET' && assets[path]) {const asset=assets[path];return new Response(asset.base64 ? Uint8Array.from(atob(asset.body),c=>c.charCodeAt(0)) : asset.body,{headers:{'Content-Type':asset.type,'X-Content-Type-Options':'nosniff'}});}
  return json({error:'찾을 수 없는 경로입니다.'},404);
 }};
