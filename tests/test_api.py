@@ -34,7 +34,7 @@ class ApiTest(unittest.TestCase):
     def test_rounds_and_answer_secrecy(self):
         status, data = self.request('/api/quizzes')
         self.assertEqual(status,200)
-        self.assertEqual(data['branches'], [f'GH{i}' for i in range(1,10)] + ['SC1'])
+        self.assertEqual(data['branches'], [f'GH{i}' for i in range(1,10)] + ['SC1', 'SAM'])
         self.assertEqual(len(data['rounds']),4)
         self.assertEqual([r['open'] for r in data['rounds']], [True,False,False,False])
         for r in data['rounds']:

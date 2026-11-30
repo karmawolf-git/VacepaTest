@@ -1,5 +1,5 @@
 import { quizzes, assets } from './generated.mjs';
-const branches = Array.from({length:9},(_,i)=>`GH${i+1}`).concat('SC1');
+const branches = Array.from({length:9},(_,i)=>`GH${i+1}`).concat('SC1','SAM');
 const json = (data,status=200) => new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 export default {async fetch(request,env) {
  const path = new URL(request.url).pathname;
