@@ -11,3 +11,5 @@
 .hero:has(.campaign-image){grid-template-columns:1fr 1.2fr;align-items:center}.campaign-image{min-height:0;display:block;margin:0;align-self:center}.campaign-image img{display:block;width:100%;height:auto;object-fit:contain}.hero:has(.campaign-image) .hero-copy{padding-right:24px}.hero:has(.campaign-image):before{pointer-events:none}
 @media(max-width:1000px){.hero:has(.campaign-image){grid-template-columns:1fr 1fr}.hero:has(.campaign-image) .hero-copy{padding-left:26px}.hero:has(.campaign-image) h1>span{font-size:26px}}
 @media(max-width:640px){.hero:has(.campaign-image){display:block}.hero:has(.campaign-image) .hero-copy{padding:30px 24px}.campaign-image{min-height:0;margin:0}.campaign-image img{width:100%;height:auto}.hero:has(.campaign-image) h1>span{font-size:28px}}
+
+.tabs{flex-wrap:wrap}.tab{white-space:nowrap}.not-participated{color:var(--muted);font-size:13px}

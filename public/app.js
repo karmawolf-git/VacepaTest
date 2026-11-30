@@ -7,15 +7,33 @@ function notify(error) {$('#message').textContent = error.message || error;}
 document.querySelectorAll('.nav').forEach(n => n.onclick = () => {view(n.dataset.view); if(n.dataset.view === 'board') loadBoard();});
 $('#explore').onclick = () => $('#round-section').scrollIntoView({behavior:'smooth'});
 $('#show-board').onclick = () => {view('board'); loadBoard();};
+function buildCombinedResults(rows) {
+ const grouped = new Map();
+ for(const row of rows) {
+  if(![1,2,3,4].includes(row.round)) continue;
+  const key = JSON.stringify([row.branch,row.name]);
+  if(!grouped.has(key)) grouped.set(key,{branch:row.branch,name:row.name,scores:[null,null,null,null],created_at:row.created_at});
+  const entry = grouped.get(key);
+  entry.scores[row.round-1] = row.score;
+  if(row.created_at > entry.created_at) entry.created_at = row.created_at;
+ }
+ return [...grouped.values()].map(r=>({...r,score:r.scores.reduce((sum,n)=>sum+(n??0),0),participated:r.scores.filter(n=>n!==null).length}))
+  .sort((a,b)=>b.score-a.score || a.created_at.localeCompare(b.created_at) || a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name));
+}
 async function loadBoard() {
- $('#board-title').textContent = `${selectedRound}회차 결과 게시판`;
+ const targetRound = selectedRound, branch = $('#filter').value, combined = targetRound === 0;
+ $('#board-title').textContent = combined ? '1~4회차 통합 결과 게시판' : `${selectedRound}회차 결과 게시판`;
+ $('#board .board-note').textContent = combined ? '같은 지점과 이름의 결과를 합산합니다. 총 12문제 기준이며, 미참여 회차는 별도로 표시합니다. 동점자는 마지막 제출이 빠른 순서로 표시합니다.' : '동점자는 제출 순서로 표시합니다. 점수는 정답 수 기준입니다.';
  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('selected', Number(t.dataset.round) === selectedRound));
  $('#results').textContent = '결과를 불러오는 중입니다…';
- const targetRound = selectedRound, branch = $('#filter').value;
- try {const rows = (await api('/api/results')).filter(r => r.round === targetRound); if(targetRound !== selectedRound || branch !== $('#filter').value) return;
+ try {
+ const allRows = await api('/api/results');
+ if(targetRound !== selectedRound || branch !== $('#filter').value) return;
+ const rows = combined ? buildCombinedResults(allRows) : allRows.filter(r=>r.round===targetRound);
  const ranked = rows.map((r,i)=>({...r,rank:i+1})).filter(r => !branch || r.branch === branch);
- $('#results').innerHTML = ranked.length ? `<div class="table-wrap"><table><thead><tr><th>순위</th><th>지점</th><th>이름</th><th>정답 수</th><th>참여일</th></tr></thead><tbody>${ranked.map(r=>`<tr><td>${r.rank}</td><td><span class="branch-tag">${esc(r.branch)}</span></td><td>${esc(r.name)}</td><td><strong>${r.score}</strong> / 3</td><td>${new Date(r.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><span>✳</span><h3>아직 등록된 결과가 없어요</h3><p>퀴즈에 참여하고 첫 번째 도전의 기록을 남겨보세요.</p></div>';
- } catch(e) {$('#results').textContent = '결과를 불러오지 못했습니다.'; notify(e);}
+ const extraHeaders = combined ? '<th>1회차</th><th>2회차</th><th>3회차</th><th>4회차</th><th>참여 회차</th>' : '';
+ $('#results').innerHTML = ranked.length ? `<div class="table-wrap"><table><thead><tr><th>순위</th><th>지점</th><th>이름</th>${extraHeaders}<th>${combined?'총 정답 수':'정답 수'}</th><th>${combined?'최근 참여일':'참여일'}</th></tr></thead><tbody>${ranked.map(r=>`<tr><td>${r.rank}</td><td><span class="branch-tag">${esc(r.branch)}</span></td><td>${esc(r.name)}</td>${combined?r.scores.map(score=>`<td>${score===null?'<span class="not-participated">미참여</span>':`${score} / 3`}</td>`).join('')+`<td>${r.participated} / 4</td>`:''}<td><strong>${r.score}</strong> / ${combined?12:3}</td><td>${new Date(r.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><span>✳</span><h3>아직 등록된 결과가 없어요</h3><p>퀴즈에 참여하고 첫 번째 도전의 기록을 남겨보세요.</p></div>';
+ } catch(e) {if(targetRound !== selectedRound || branch !== $('#filter').value) return; $('#results').textContent = '결과를 불러오지 못했습니다.'; notify(e);}
 }
 $('#filter').onchange = loadBoard;
 function startQuiz(id) {
@@ -37,7 +55,7 @@ function renderQuestions(branch,name) {
 (async()=>{try{config = await api('/api/quizzes');
  $('#rounds').innerHTML = config.rounds.map(r=>`<article class="round-card"><div class="card-top"><span class="round-number">${String(r.id).padStart(2,'0')}</span><span class="badge ${r.open?'available':''}">${r.open?'참여 가능':'준비 중'}</span></div><span class="eyebrow green">ROUND ${r.id}</span><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><div class="card-bottom"><span>총 3문제</span><button data-quiz="${r.id}" ${r.open?'':'disabled'}>${r.open?'참여하기':'오픈 예정'}</button></div></article>`).join('');
  document.querySelectorAll('[data-quiz]').forEach(b=>b.onclick=()=>startQuiz(Number(b.dataset.quiz)));
- $('#tabs').innerHTML = config.rounds.map(r=>`<button class="tab" data-round="${r.id}">${r.id}회차</button>`).join('');
+ $('#tabs').innerHTML = config.rounds.map(r=>`<button class="tab" data-round="${r.id}">${r.id}회차</button>`).join('') + '<button class="tab" data-round="0">1~4회차 통합</button>';
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{selectedRound=Number(t.dataset.round);loadBoard();});
  $('#filter').innerHTML += config.branches.map(b=>`<option>${b}</option>`).join('');
  }catch(e){notify(e);}})();
