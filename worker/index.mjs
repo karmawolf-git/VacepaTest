@@ -3,11 +3,6 @@ const branches = Array.from({length:9},(_,i)=>`GH${i+1}`).concat('SC1');
 const json = (data,status=200) => new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 export default {async fetch(request,env) {
  const path = new URL(request.url).pathname;
- if(request.method==='POST' && path==='/api/admin/reset-results') {
-  if(!env.QUIZ_RESET_TOKEN || request.headers.get('X-Quiz-Reset-Token') !== env.QUIZ_RESET_TOKEN) return json({error:'Forbidden'},403);
-  const result=await env.DB.prepare('DELETE FROM results').run();
-  return json({deleted:result.meta.changes});
- }
  if(request.method==='GET' && path==='/api/quizzes') return json({branches,rounds:quizzes.map(r=>({...r,questions:r.questions.map(({answer,explanation,...q})=>q)}))});
  if(request.method==='GET' && path==='/api/results') {
   const {results} = await env.DB.prepare('SELECT round,branch,name,score,created_at FROM results ORDER BY score DESC,created_at ASC,id ASC').all();
