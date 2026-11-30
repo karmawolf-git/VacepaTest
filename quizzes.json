@@ -44,7 +44,7 @@
     "id": 2,
     "title": "IMPACT | Understand Vascepa",
     "description": "Vascepa의 성분과 작용기전 알아보기",
-    "open": true,
+    "open": false,
     "questions": [
       {
         "text": "Vascepa의 주성분인 Icosapent Ethyl(IPE)에 대한 설명으로 옳은 것은 무엇일까요?",
@@ -85,7 +85,7 @@
     "id": 3,
     "title": "IMPACT | REDUCE-IT Clinical Evidence",
     "description": "REDUCE-IT 임상 근거 살펴보기",
-    "open": true,
+    "open": false,
     "questions": [
       {
         "text": "REDUCE-IT 임상시험의 연구 설계 및 목적에 대한 설명으로 가장 적절한 것은 무엇일까요?",
@@ -126,7 +126,7 @@
     "id": 4,
     "title": "TAKE ACTION | Vascepa의 국내 허가사항",
     "description": "국내 허가 적응증과 안전성 확인하기",
-    "open": true,
+    "open": false,
     "questions": [
       {
         "text": "Vascepa의 국내 허가 적응증에 해당하는 환자군으로 가장 적절한 것은 무엇일까요?",

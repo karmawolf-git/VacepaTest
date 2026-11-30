@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 DB = Path(os.environ.get('QUIZ_DB', ROOT / 'data/results.sqlite3'))
-BRANCHES = [f'GH{i}' for i in range(1, 11)] + ['SC1']
+BRANCHES = [f'GH{i}' for i in range(1, 10)] + ['SC1']
 
 def connect():
     DB.parent.mkdir(parents=True, exist_ok=True)

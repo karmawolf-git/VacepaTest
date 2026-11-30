@@ -34,8 +34,9 @@ class ApiTest(unittest.TestCase):
     def test_rounds_and_answer_secrecy(self):
         status, data = self.request('/api/quizzes')
         self.assertEqual(status,200)
-        self.assertEqual(data['branches'], [f'GH{i}' for i in range(1,11)] + ['SC1'])
+        self.assertEqual(data['branches'], [f'GH{i}' for i in range(1,10)] + ['SC1'])
         self.assertEqual(len(data['rounds']),4)
+        self.assertEqual([r['open'] for r in data['rounds']], [True,False,False,False])
         for r in data['rounds']:
             self.assertEqual(len(r['questions']),3)
             for q in r['questions']:
@@ -45,15 +46,18 @@ class ApiTest(unittest.TestCase):
         for quiz in server.rounds():
             submission = dict(round=quiz['id'],branch='SC1',name='테스트 직원',answers=[q['answer'] for q in quiz['questions']])
             status,result = self.request('/api/submit',submission)
+            if not quiz['open']:
+                self.assertEqual(status,400)
+                continue
             self.assertEqual(status,200)
             self.assertEqual(result['score'],3)
             self.assertEqual(len(result['review']),3)
             self.assertEqual(self.request('/api/submit',submission)[0],409)
         _,results = self.request('/api/results')
-        self.assertEqual(len(results),4)
+        self.assertEqual(len(results),1)
     def test_invalid_submissions(self):
         base = dict(round=1,branch='GH1',name='검증 직원',answers=[0,1,2])
-        for changes in [dict(branch='GH11'),dict(name=' '),dict(round=5),dict(answers=[0]),dict(answers=[True,0,0]),dict(answers=[4,0,0])]:
+        for changes in [dict(branch='GH10'),dict(name=' '),dict(round=5),dict(answers=[0]),dict(answers=[True,0,0]),dict(answers=[4,0,0])]:
             self.assertEqual(self.request('/api/submit',base|changes)[0],400)
         status,result = self.request('/api/submit',base)
         self.assertEqual(status,200)
