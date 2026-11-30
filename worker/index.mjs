@@ -4,7 +4,7 @@ const json = (data,status=200) => new Response(JSON.stringify(data),{status,head
 export default {async fetch(request,env) {
  const path = new URL(request.url).pathname;
  if(request.method==='POST' && path==='/api/admin/reset-results') {
-  if(!env.QUIZ_RESET_TOKEN || request.headers.get('Authorization') !== 'Bearer '+env.QUIZ_RESET_TOKEN) return json({error:'Forbidden'},403);
+  if(!env.QUIZ_RESET_TOKEN || request.headers.get('X-Quiz-Reset-Token') !== env.QUIZ_RESET_TOKEN) return json({error:'Forbidden'},403);
   const result=await env.DB.prepare('DELETE FROM results').run();
   return json({deleted:result.meta.changes});
  }
