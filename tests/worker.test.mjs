@@ -5,7 +5,7 @@ import worker from '../dist/server/index.js';
 const quizzes=JSON.parse(await readFile(new URL('../quizzes.json',import.meta.url)));
 const call=(path,data,env={})=>worker.fetch(new Request('https://quiz.test'+path,data?{method:'POST',body:JSON.stringify(data)}:{}),env);
 test('four rounds, eleven branches and no answers before submission',async()=>{
- const r=await (await call('/api/quizzes')).json();assert.equal(r.rounds.length,4);assert.equal(r.branches.length,11);assert.ok(!r.branches.includes('GH10'));assert.ok(r.branches.includes('SAM'));assert.deepEqual(r.rounds.map(q=>q.open),[true,false,false,false]);
+ const r=await (await call('/api/quizzes')).json();assert.equal(r.rounds.length,4);assert.equal(r.branches.length,11);assert.ok(!r.branches.includes('GH10'));assert.ok(r.branches.includes('SAM'));assert.deepEqual(r.rounds.map(q=>q.open),[true,true,false,false]);
  for(const round of r.rounds){assert.equal(round.questions.length,3);for(const q of round.questions){assert.equal(q.answer,undefined);assert.equal(q.explanation,undefined);}}
 });
 test('all four answer keys score correctly and return explanations',async()=>{

@@ -36,7 +36,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertEqual(data['branches'], [f'GH{i}' for i in range(1,10)] + ['SC1', 'SAM'])
         self.assertEqual(len(data['rounds']),4)
-        self.assertEqual([r['open'] for r in data['rounds']], [True,False,False,False])
+        self.assertEqual([r['open'] for r in data['rounds']], [True,True,False,False])
         for r in data['rounds']:
             self.assertEqual(len(r['questions']),3)
             for q in r['questions']:
@@ -54,7 +54,7 @@ class ApiTest(unittest.TestCase):
             self.assertEqual(len(result['review']),3)
             self.assertEqual(self.request('/api/submit',submission)[0],409)
         _,results = self.request('/api/results')
-        self.assertEqual(len(results),1)
+        self.assertEqual(len(results),2)
     def test_invalid_submissions(self):
         base = dict(round=1,branch='GH1',name='검증 직원',answers=[0,1,2])
         for changes in [dict(branch='GH10'),dict(name=' '),dict(round=5),dict(answers=[0]),dict(answers=[True,0,0]),dict(answers=[4,0,0])]:

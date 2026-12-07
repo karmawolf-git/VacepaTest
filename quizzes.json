@@ -44,7 +44,7 @@
     "id": 2,
     "title": "IMPACT | Understand Vascepa",
     "description": "Vascepa의 성분과 작용기전 알아보기",
-    "open": false,
+    "open": true,
     "questions": [
       {
         "text": "Vascepa의 주성분인 Icosapent Ethyl(IPE)에 대한 설명으로 옳은 것은 무엇일까요?",
